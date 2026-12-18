@@ -8,6 +8,7 @@ import androidx.compose.foundation.lazy.LazyColumn
 import androidx.compose.foundation.lazy.items
 import androidx.compose.material.icons.Icons
 import androidx.compose.material.icons.filled.Add
+import androidx.compose.material.icons.filled.Android
 import androidx.compose.material3.*
 import androidx.compose.runtime.*
 import androidx.compose.ui.Modifier
@@ -32,7 +33,7 @@ fun NotesScreen() {
 
     Scaffold(
         topBar = {
-            TopAppBar(title = { Text("Мои заметки") })
+            TopAppBar(title = { Text("Мои прикольные заметки!!!") })
         },
         floatingActionButton = {
             FloatingActionButton(onClick = { showDialog = true }) {
@@ -44,8 +45,8 @@ fun NotesScreen() {
             modifier = Modifier
                 .fillMaxSize()
                 .padding(padding)
-                .padding(16.dp),
-            verticalArrangement = Arrangement.spacedBy(8.dp)
+                .padding(20.dp),
+            verticalArrangement = Arrangement.spacedBy(10.dp)
         ) {
             items(notes) { note ->
                 Card(modifier = Modifier.fillMaxWidth()) {
