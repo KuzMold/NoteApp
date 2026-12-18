@@ -1,5 +1,6 @@
 package com.example.noteapp
 
+
 import android.os.Bundle
 import androidx.activity.ComponentActivity
 import androidx.activity.compose.setContent
@@ -9,15 +10,23 @@ import androidx.compose.foundation.lazy.items
 import androidx.compose.material.icons.Icons
 import androidx.compose.material.icons.filled.Add
 import androidx.compose.material3.*
+import androidx.compose.material3.lightColorScheme
 import androidx.compose.runtime.*
 import androidx.compose.ui.Modifier
+import androidx.compose.ui.graphics.Color
+import androidx.compose.ui.text.font.FontWeight
 import androidx.compose.ui.unit.dp
+import androidx.compose.ui.unit.sp
+
+private val CustomColorScheme = lightColorScheme(
+    surface = Color(0xFF0091FF),
+)
 
 class MainActivity : ComponentActivity() {
     override fun onCreate(savedInstanceState: Bundle?) {
         super.onCreate(savedInstanceState)
         setContent {
-            MaterialTheme {
+            MaterialTheme (colorScheme = CustomColorScheme) {
                 NotesScreen()
             }
         }
@@ -32,7 +41,7 @@ fun NotesScreen() {
 
     Scaffold(
         topBar = {
-            TopAppBar(title = { Text("Мои заметки") })
+            TopAppBar(title = { Text("Мои прикольные заметки!!!", color = MaterialTheme.colorScheme.primary) })
         },
         floatingActionButton = {
             FloatingActionButton(onClick = { showDialog = true }) {
@@ -44,13 +53,13 @@ fun NotesScreen() {
             modifier = Modifier
                 .fillMaxSize()
                 .padding(padding)
-                .padding(16.dp),
-            verticalArrangement = Arrangement.spacedBy(8.dp)
+                .padding(20.dp),
+            verticalArrangement = Arrangement.spacedBy(10.dp)
         ) {
             items(notes) { note ->
                 Card(modifier = Modifier.fillMaxWidth()) {
                     Column(modifier = Modifier.padding(16.dp)) {
-                        Text(text = note.title, style = MaterialTheme.typography.titleMedium)
+                        Text(text = note.title, style = MaterialTheme.typography.titleMedium , fontSize = 22.sp, fontWeight = FontWeight.Bold)
                         Spacer(modifier = Modifier.height(4.dp))
                         Text(text = note.content, style = MaterialTheme.typography.bodyMedium)
                     }
@@ -81,7 +90,7 @@ fun AddNoteDialog(
 
     AlertDialog(
         onDismissRequest = onDismiss,
-        title = { Text("Новая заметка") },
+        title = { Text("Новая классная заметка", fontSize = 20.sp, color = MaterialTheme.colorScheme.primary) },
         text = {
             Column {
                 OutlinedTextField(
@@ -102,16 +111,16 @@ fun AddNoteDialog(
             Button(
                 onClick = {
                     if (title.isNotBlank() || content.isNotBlank()) {
-                        onSave(title, content)
+                        onSave(title.trim(), content.trim())
                     }
                 }
             ) {
-                Text("Сохранить")
+                Text("ГАЗ СОХРАНЯТЬ")
             }
         },
         dismissButton = {
             TextButton(onClick = onDismiss) {
-                Text("Отмена")
+                Text("Я передумал")
             }
         }
     )
