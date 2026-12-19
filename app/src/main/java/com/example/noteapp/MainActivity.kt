@@ -7,6 +7,8 @@ import androidx.activity.compose.setContent
 import androidx.compose.foundation.layout.*
 import androidx.compose.foundation.lazy.LazyColumn
 import androidx.compose.foundation.lazy.items
+import androidx.compose.foundation.rememberScrollState
+import androidx.compose.foundation.verticalScroll
 import androidx.compose.material.icons.Icons
 import androidx.compose.material.icons.filled.Add
 import androidx.compose.material3.*
@@ -38,6 +40,7 @@ class MainActivity : ComponentActivity() {
 fun NotesScreen() {
     var notes by remember { mutableStateOf(listOf<Note>()) }
     var showDialog by remember { mutableStateOf(false) }
+    var selectedNote by remember { mutableStateOf<Note?>(null) }
 
     Scaffold(
         topBar = {
@@ -57,7 +60,7 @@ fun NotesScreen() {
             verticalArrangement = Arrangement.spacedBy(10.dp)
         ) {
             items(notes) { note ->
-                Card(modifier = Modifier.fillMaxWidth()) {
+                Card(onClick = {selectedNote = note},modifier = Modifier.fillMaxWidth()) {
                     Column(modifier = Modifier.padding(16.dp)) {
                         Text(text = note.title, style = MaterialTheme.typography.titleMedium , fontSize = 22.sp, fontWeight = FontWeight.Bold)
                         Spacer(modifier = Modifier.height(4.dp))
@@ -76,6 +79,9 @@ fun NotesScreen() {
                     showDialog = false
                 }
             )
+        }
+        selectedNote?.let { note ->
+            NoteDetailDialog(note = note, onDismiss = {selectedNote = null})
         }
     }
 }
@@ -121,6 +127,39 @@ fun AddNoteDialog(
         dismissButton = {
             TextButton(onClick = onDismiss) {
                 Text("Я передумал")
+            }
+        }
+    )
+}
+
+@Composable
+fun NoteDetailDialog(
+    note: Note,
+    onDismiss: () -> Unit
+){
+    AlertDialog(
+        onDismissRequest = onDismiss,
+        title = {
+            Text(
+                text = note.title.ifBlank { "Без заголовка" },
+                fontSize = 20.sp,
+                fontWeight = FontWeight.Bold,
+                color = MaterialTheme.colorScheme.primary
+            )
+        },
+        text = {
+            Column(
+                modifier = Modifier.verticalScroll(rememberScrollState())
+            ) {
+                Text(
+                    text = note.content,
+                    style = MaterialTheme.typography.bodyMedium
+                )
+            }
+        },
+        confirmButton = {
+            TextButton(onClick = onDismiss) {
+                Text("Закрыть")
             }
         }
     )
