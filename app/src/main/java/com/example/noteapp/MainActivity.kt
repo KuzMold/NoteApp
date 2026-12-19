@@ -79,7 +79,7 @@ fun NotesScreen() {
         }
     }
 }
-
+//коментарий для меня
 @Composable
 fun AddNoteDialog(
     onDismiss: () -> Unit,
