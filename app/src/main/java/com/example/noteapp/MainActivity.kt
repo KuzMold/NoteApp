@@ -81,7 +81,11 @@ fun NotesScreen() {
             )
         }
         selectedNote?.let { note ->
-            NoteDetailDialog(note = note, onDismiss = {selectedNote = null})
+            NoteDetailDialog(note = note, onDismiss = {selectedNote = null},
+                onDelete = { noteToDelete ->
+                notes = notes.filterNot { it.id == noteToDelete.id }
+                selectedNote = null
+            })
         }
     }
 }
@@ -136,7 +140,8 @@ fun AddNoteDialog(
 @Composable
 fun NoteDetailDialog(
     note: Note,
-    onDismiss: () -> Unit
+    onDismiss: () -> Unit,
+    onDelete : (Note) -> Unit
 ){
     AlertDialog(
         onDismissRequest = onDismiss,
@@ -161,6 +166,12 @@ fun NoteDetailDialog(
         confirmButton = {
             TextButton(onClick = onDismiss) {
                 Text("Закрыть")
+            }
+        },
+        dismissButton = {
+            TextButton(onClick = { onDelete(note) },
+                colors = ButtonDefaults.textButtonColors(contentColor = Color(0xFFFF0000))) {
+                Text("Удалить")
             }
         }
     )
