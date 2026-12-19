@@ -85,7 +85,8 @@ fun NotesScreen() {
         }
     }
 }
-//коментарий для меня
+//проверка git verse
+
 @Composable
 fun AddNoteDialog(
     onDismiss: () -> Unit,
