@@ -74,7 +74,8 @@ fun NotesScreen() {
             AddNoteDialog(
                 onDismiss = { showDialog = false },
                 onSave = { title, content ->
-                    val newNote = Note(id = notes.size + 1, title = title, content = content)
+                    val nextId = (notes.maxOfOrNull { it.id } ?: 0) + 1
+                    val newNote = Note(id = nextId, title = title, content = content)
                     notes = notes + newNote
                     showDialog = false
                 }
@@ -85,7 +86,8 @@ fun NotesScreen() {
                 onDelete = { noteToDelete ->
                 notes = notes.filterNot { it.id == noteToDelete.id }
                 selectedNote = null
-            })
+                }
+            )
         }
     }
 }
