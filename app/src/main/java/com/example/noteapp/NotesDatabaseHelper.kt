@@ -43,7 +43,7 @@ class NotesDatabaseHelper(context: Context) :
                 val idInt = cursor.getInt(idIndex)
                 val titleStr = cursor.getString(titleIndex)
                 val contentStr = cursor.getString(contentIndex)
-                builder.append("ID: $idInt | Текст: $titleStr | Заголовок: $contentStr \n\n")
+                builder.append("ID: $idInt | Заголовок: $titleStr | Текст: $contentStr \n\n")
             }
         }
         return builder.toString().ifEmpty { "База данных пуста" }
