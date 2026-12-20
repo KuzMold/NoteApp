@@ -26,6 +26,29 @@ class NotesDatabaseHelper(context: Context) :
         onCreate(db)
     }
 
+    fun clearDataBase() {
+        writableDatabase.execSQL("DELETE FROM $TABLE_NOTES")
+        writableDatabase.execSQL("DELETE FROM sqlite_sequence WHERE name = ?", arrayOf(TABLE_NOTES))
+    }
+
+    fun getAllNotesInString(): String {
+        val builder = StringBuilder()
+        readableDatabase.rawQuery("SELECT $COL_ID, $COL_TITLE, $COL_CONTENT FROM $TABLE_NOTES ORDER BY $COL_ID DESC",null
+        ).use { cursor ->
+            val idIndex = cursor.getColumnIndexOrThrow(COL_ID)
+            val titleIndex = cursor.getColumnIndexOrThrow(COL_TITLE)
+            val contentIndex = cursor.getColumnIndexOrThrow(COL_CONTENT)
+
+            while (cursor.moveToNext()) {
+                val idInt = cursor.getInt(idIndex)
+                val titleStr = cursor.getString(titleIndex)
+                val contentStr = cursor.getString(contentIndex)
+                builder.append("ID: $idInt | Текст: $titleStr | Заголовок: $contentStr \n\n")
+            }
+        }
+        return builder.toString().ifEmpty { "База данных пуста" }
+    }
+
     fun getAllNotes(): List<Note> {
         val result = mutableListOf<Note>()
         readableDatabase.rawQuery(
