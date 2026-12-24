@@ -13,7 +13,6 @@ import androidx.compose.foundation.verticalScroll
 import androidx.compose.material.icons.Icons
 import androidx.compose.material.icons.filled.Add
 import androidx.compose.material.icons.filled.DeleteSweep
-import androidx.compose.material.icons.filled.Info
 import androidx.compose.material3.*
 import androidx.compose.material3.lightColorScheme
 import androidx.compose.runtime.*
@@ -25,6 +24,7 @@ import androidx.compose.ui.text.font.FontWeight
 import androidx.compose.ui.text.input.KeyboardCapitalization
 import androidx.compose.ui.unit.dp
 import androidx.compose.ui.unit.sp
+import kotlinx.coroutines.launch
 
 private val CustomColorScheme = lightColorScheme(
     surface = Color(0xFF0091FF),
@@ -45,14 +45,18 @@ class MainActivity : ComponentActivity() {
 @Composable
 fun NotesScreen() {
     val context = LocalContext.current
-    val dbHelper = remember { NotesDatabaseHelper(context.applicationContext) }
+    val dao = remember { AppDatabase.get(context).noteDao() }
+    val scope = rememberCoroutineScope()
     var notes by remember { mutableStateOf(listOf<Note>()) }
     var showDialogAddText by remember { mutableStateOf(false) }
-    var showDialogDataBase by remember { mutableStateOf(false) }
     var selectedNote by remember { mutableStateOf<Note?>(null) }
 
+    suspend fun reload() {
+        notes = dao.getAll()
+    }
+
     LaunchedEffect(Unit) {
-        notes = dbHelper.getAllNotes()
+        reload()
     }
 
     Scaffold(
@@ -65,13 +69,12 @@ fun NotesScreen() {
                 verticalArrangement = Arrangement.spacedBy(12.dp)
             ) {
                 FloatingActionButton(onClick = {
-                    dbHelper.clearDataBase()
-                    notes = emptyList()
+                    scope.launch {
+                        dao.clearAll()
+                        reload()
+                    }
                 }) {
                     Icon(Icons.Default.DeleteSweep, contentDescription = "Очистить Базу данных")
-                }
-                FloatingActionButton(onClick = {showDialogDataBase = true}) {
-                    Icon(Icons.Default.Info, contentDescription = "Открыть Базу данных")
                 }
                 FloatingActionButton(onClick = { showDialogAddText = true }) {
                     Icon(Icons.Default.Add, contentDescription = "Добавить заметку")
@@ -86,7 +89,7 @@ fun NotesScreen() {
                 .padding(20.dp),
             verticalArrangement = Arrangement.spacedBy(10.dp)
         ) {
-            items(notes) { note ->
+            items(notes ,key={it.id}) { note ->
                 Card(onClick = {selectedNote = note},modifier = Modifier.fillMaxWidth()) {
                     Column(modifier = Modifier.padding(16.dp)) {
                         Text(text = note.title, style = MaterialTheme.typography.titleMedium , fontSize = 22.sp, fontWeight = FontWeight.Bold)
@@ -97,18 +100,16 @@ fun NotesScreen() {
             }
         }
 
-        if (showDialogDataBase) {
-            DataBaseDialog(dbHelper = dbHelper, onDismiss = {showDialogDataBase = false})
 
-        }
 
         if (showDialogAddText) {
             AddNoteDialog(
                 onDismiss = { showDialogAddText = false },
                 onSave = { title, content ->
-
-                    val newNote = dbHelper.insertNote(title,content)
-                    notes = listOf(newNote) + notes
+                    scope.launch {
+                        dao.insert(Note(title= title, content = content))
+                        reload()
+                    }
                     showDialogAddText = false
                 }
             )
@@ -116,8 +117,10 @@ fun NotesScreen() {
         selectedNote?.let { note ->
             NoteDetailDialog(note = note, onDismiss = {selectedNote = null},
                 onDelete = { noteToDelete ->
-                    dbHelper.deleteNote(noteToDelete.id)
-                    notes = notes.filterNot { it.id == noteToDelete.id }
+                    scope.launch {
+                        dao.deleteById(noteToDelete.id)
+                        reload()
+                    }
                     selectedNote = null
                 }
             )
@@ -211,34 +214,6 @@ fun NoteDetailDialog(
                 colors = ButtonDefaults.textButtonColors(contentColor = Color(0xFFFF0000))
             ) {
                 Text("Удалить")
-            }
-        }
-    )
-}
-@Composable
-fun DataBaseDialog(
-    onDismiss: () -> Unit,
-    dbHelper: NotesDatabaseHelper
-) {
-    val text: String = remember { dbHelper.getAllNotesInString() }
-
-    AlertDialog(
-        onDismissRequest = onDismiss,
-        title = {
-            Text(
-                "База данных",
-                fontSize = 20.sp,
-                color = MaterialTheme.colorScheme.primary
-            )
-        },
-        text = {
-            Column {
-                Text(text)
-            }
-        },
-        confirmButton = {
-            Button(onClick = onDismiss) {
-                Text("Окей")
             }
         }
     )
